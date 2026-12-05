@@ -26,6 +26,8 @@ Python 3.12.10. Library versions are in `requirements.txt`.
 | subscribers | 2,415 | 15 | 2,400 distinct subscriber_id | 99 blank age, 6 age outside 10-100, 116 blank payment_mode, 22 raw city spellings, 6 raw auto_renew spellings, 516 blank next_cycle_recharge_inr |
 | recharges | 13,055 | 60 | 12,995 distinct recharge_id | 366 amount_inr not plain numbers, 6 raw status spellings, 10 rows with unknown subscriber_id |
 
+Missing values per column: subscribers: age 99 (4.10%), payment_mode 116 (4.80%), next_cycle_recharge_inr 516 (21.37%), all other columns 0 (0%). recharges: 0 in every column.
+
 **Tasks 3 and 4: cleaning rules.** No missing value is filled in Part A, because filling belongs inside the Part B pipeline after the train/test split, so no test row can influence a filled value.
 
 | Rule | What it does | Changed |

@@ -33,3 +33,10 @@ r4 = pd.read_sql_query(q4, con)
 print("\nQ4 running total for TP00010")
 print(r4.to_string(index=False))
 con.close()
+# Confirm one row of Q1 with pandas
+rech = pd.read_csv("data/clean/recharges.csv")
+subs = pd.read_csv("data/clean/subscribers.csv")
+plans = pd.read_csv("data/clean/plans.csv")
+m = rech[rech["status"] == "success"].merge(subs, on="subscriber_id").merge(plans, on="plan_id")
+p = m[m["plan_name"] == "Premium"]
+print("\npandas check Premium:", p["amount_inr"].sum(), round(p["amount_inr"].mean(), 2), p["subscriber_id"].nunique())
