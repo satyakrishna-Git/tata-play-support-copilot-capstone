@@ -1,0 +1,16 @@
+subscriber_id,churn_probability,predicted_next_recharge_inr,revenue_at_risk_inr,segment_name,churned
+TP00798,0.8176,973.5548,795.9951,Premium Heavy Viewers,1
+TP02346,0.727,1012.0645,735.7946,Premium Heavy Viewers,1
+TP02228,0.5828,1194.0957,695.8871,Premium Heavy Viewers,1
+TP00923,0.5319,1298.7585,690.8124,Premium Heavy Viewers,1
+TP00986,0.7046,908.6574,640.195,At-Risk Newcomers,1
+TP00453,0.5758,1037.0718,597.1519,At-Risk Newcomers,1
+TP00061,0.6887,866.3872,596.6685,At-Risk Newcomers,1
+TP01620,0.6533,893.3945,583.6329,At-Risk Newcomers,1
+TP00188,0.6572,784.0902,515.3252,Steady Mid-Tier,1
+TP02317,0.4429,1116.0448,494.2714,Premium Heavy Viewers,1
+TP01548,0.3662,1320.746,483.7138,Premium Heavy Viewers,0
+TP01015,0.4021,1195.1264,480.604,Premium Heavy Viewers,0
+TP00834,0.6513,726.8224,473.372,At-Risk Newcomers,1
+TP00447,0.4435,1059.2481,469.7611,At-Risk Newcomers,0
+TP02113,0.7454,621.5925,463.3457,Steady Mid-Tier,1

@@ -20,6 +20,8 @@ Python 3.12.10. Library versions are in `requirements.txt`.
 12. `python part_b_step4.py`
 13. `python part_b_step5.py`
 14. `python part_b_step6.py`
+15. `python part_c_step1.py`
+16. `python part_c_step2.py`
 
 ## Part A: Data Foundation
 
@@ -147,8 +149,53 @@ Selected model: random forest. It has the lowest validation cost (INR 53,100 aga
 (d) No imputer, scaler, encoder or threshold search saw test rows. Order: train (fit preprocessing and models, and the cross-validation) then validation (choose threshold and model) then test (scored once at the end).
 
 ## Part C
-To be completed.
+Part C reads `data/clean/subscribers.csv` (Part A) and `outputs/test_scores.csv` (Part B). Code: `part_c_step1.py` and `part_c_step2.py`.
 
+**Task 1: K-means (tenure_months, hours_watched_per_week, monthly_recharge_inr, standardised, all 2,400 subscribers)**
+
+| K | Inertia | Silhouette |
+|---|---|---|
+| 2 | 3728.2 | 0.420 |
+| 3 | 2813.0 | 0.346 |
+| 4 | 2193.9 | 0.340 |
+| 5 | 1781.1 | 0.343 |
+| 6 | 1502.5 | 0.344 |
+| 7 | 1292.8 | 0.364 |
+| 8 | 1191.4 | 0.336 |
+
+Inertia falls steadily with no sharp elbow, and the silhouette scores for K = 3, 4 and 5 are almost the same (0.340 to 0.346), so I chose **K = 4** because it gives four groups the business can understand and act on. K = 8 always has lower inertia than K = 2 because adding clusters can only shrink the distance from each point to its nearest centroid, so inertia alone would always pick the largest K. K = 2 has the best silhouette because two broad groups are easy to separate, but two groups are too coarse to act on, so neither measure alone picks K.
+
+**Task 2: profile of the four segments (K = 4)**
+
+| Segment name | Size | Mean tenure (months) | Mean weekly hours | Mean monthly recharge (INR) | Churn rate | Recommended action |
+|---|---|---|---|---|---|---|
+| Budget Light Viewers | 593 | 23.58 | 7.08 | 301.33 | 22% | Keep low cost: light-touch offers such as a regional language pack |
+| Steady Mid-Tier | 543 | 34.16 | 22.24 | 559.73 | 13% | Grow: offer an HD or Premium upgrade |
+| Premium Heavy Viewers (**Premium**) | 480 | 34.20 | 33.64 | 942.32 | 11% | Protect: priority support and loyalty perks |
+| At-Risk Newcomers (**At-Risk**) | 784 | 6.32 | 14.85 | 513.51 | 33% | Rescue: onboarding call, auto-renew setup and an early retention offer |
+
+The cluster numbers are only labels with no order. The churn label was used only to describe the segments, never to build them.
+
+New subscriber (tenure 4 months, 15 hours per week, INR 520), assigned by hand: scaled with the fitted scaler = [-1.206, -0.323, -0.143]. Euclidean distance to each centroid: Budget Light 1.71, Steady Mid-Tier 2.09, Premium 3.12, At-Risk 0.15. The nearest is the At-Risk Newcomers segment, and `kmeans.predict` agrees. `outputs/segments.csv` has 2,400 rows (subscriber_id, segment_id, segment_name).
+
+**Task 3: collinearity, and a spend model with Ridge and Lasso**
+
+(a) Pairs with absolute correlation above 0.9: hours-HD 0.979, hours-sports 0.947, hours-channels 0.938, HD-sports 0.927, HD-channels 0.921 (sports-channels, 0.891, is below the line).
+
+(b) Target `next_cycle_recharge_inr`, subscribers with `churned = 0` only, 1,508 train and 378 test rows, StandardScaler then the model, alpha chosen by 5-fold GridSearchCV on R2:
+
+| Model | Best alpha | CV R2 | Test R2 | MAE | RMSE |
+|---|---|---|---|---|---|
+| LinearRegression | - | 0.9941 | 0.993 | 20.16 | 24.70 |
+| Ridge | 0.01 | 0.9941 | 0.993 | 20.16 | 24.70 |
+| Lasso | 0.1 | 0.9941 | 0.993 | 20.11 | 24.65 |
+
+(c) Lasso sets exactly zero: `tenure_months`, `hours_watched_per_week` and `channels_watched`. The four viewing columns are almost copies of each other, so once HD hours and sports hours are in the model the other two add nothing, and Lasso keeps one of the correlated group and drops the redundant ones; tenure adds nothing beyond monthly_recharge_inr.
+
+(d) Stability experiment (five random 80% subsamples of the training rows), coefficient on `hours_watched_per_week`: linear regression -5.73, -1.71, -4.84, -7.74, -4.73 (population standard deviation 1.95); Ridge with alpha 30: 13.26, 15.55, 13.58, 13.02, 13.79 (population standard deviation 0.90). The Ridge figure is clearly smaller, so when features are correlated, individual coefficients from plain linear regression should not be trusted even though its predictions are good, while Ridge shares the weight among the correlated columns and stays stable.
+
+**Task 4: revenue at risk**
+For the 480 test subscribers (including those who left), `revenue_at_risk_inr = churn_probability x predicted_next_recharge_inr`, using the best Ridge pipeline. The 15 subscribers with the highest revenue at risk are in `outputs/retention_priority.csv`. Their total revenue at risk is INR 8,716.53, and 12 of the 15 actually churned (the base rate is 21%). This list is built from test-set subscribers whose outcome is already known, so it illustrates the method and is not a forward-looking evaluation.
 ## Part D
 To be completed.
 
